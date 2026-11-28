@@ -1,5 +1,7 @@
 import React from 'react';
 import { pokoAudio } from '../game/audio';
+import { useI18n } from '../game/i18n';
+import { LanguageToggleButton } from './LanguageToggleButton';
 
 interface TitleOverlayProps {
   selectedLevel?: number;
@@ -43,6 +45,12 @@ export const TitleOverlay: React.FC<TitleOverlayProps> = ({
   onStart,
   onToggleMute,
 }) => {
+  const { lang, t } = useI18n();
+  const displayFont =
+    lang === 'vi'
+      ? "'Baloo 2', 'Plus Jakarta Sans', sans-serif"
+      : "'Skranji', 'Lilita One', cursive";
+
   return (
     <div
       className="fixed inset-0 z-20 flex items-center justify-center p-4 bg-[#241309]/55 overflow-y-auto"
@@ -50,15 +58,16 @@ export const TitleOverlay: React.FC<TitleOverlayProps> = ({
       aria-modal="true"
       aria-labelledby="welcome-heading"
     >
-      {/* Top-Right Top-Tufted Terracotta Squircle Audio Button */}
-      <div className="fixed top-3 right-3 sm:top-5 sm:right-5 z-30">
+      {/* Top-Right Language Toggle + Terracotta Squircle Audio Button */}
+      <div className="fixed top-3 right-3 sm:top-5 sm:right-5 z-30 flex items-center gap-2.5">
+        <LanguageToggleButton variant="terracotta" />
         <button
           type="button"
           onClick={(e) => {
             e.currentTarget.blur();
             onToggleMute();
           }}
-          aria-label={muted ? 'Unmute audio' : 'Mute audio'}
+          aria-label={muted ? t.unmuteAudio : t.muteAudio}
           className="group pointer-events-auto relative w-14 h-15 flex items-center justify-center cursor-pointer transition-transform duration-150 ease-out hover:-translate-y-0.5 active:translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFF3B0]"
         >
           <svg
@@ -269,14 +278,14 @@ export const TitleOverlay: React.FC<TitleOverlayProps> = ({
         {/* Row 1: "Welcome to COURIER FIELD" Interlocking 3D Cartoon Logo Lockup */}
         <div className="relative z-10 flex flex-col items-center text-center pt-0.5">
           <div
-            style={{ fontFamily: "'Skranji', 'Lilita One', cursive" }}
+            style={{ fontFamily: displayFont }}
             className="text-sm sm:text-base font-bold tracking-wider text-[#FFF9E6] drop-shadow-[0_2px_0_#6B2D12]"
           >
-            Welcome to
+            {t.welcomeTo}
           </div>
 
           <h1 id="welcome-heading" className="sr-only">
-            Welcome to Courier Field
+            {t.welcomeAria}
           </h1>
 
           <svg
@@ -461,8 +470,7 @@ export const TitleOverlay: React.FC<TitleOverlayProps> = ({
 
           {/* Concise Fun Mission Pitch */}
           <p className="mt-5 text-xs sm:text-[13.5px] font-extrabold text-[#4B1C08] leading-snug text-balance max-w-[490px]">
-            Hop in your courier van, race the shift clock, and keep the whole
-            island smiling!
+            {t.welcomePitch}
           </p>
         </div>
 
@@ -526,14 +534,13 @@ export const TitleOverlay: React.FC<TitleOverlayProps> = ({
               </svg>
             </div>
             <div
-              style={{ fontFamily: "'Skranji', 'Lilita One', cursive" }}
+              style={{ fontFamily: displayFont }}
               className="text-[#FFF8E3] text-[15.5px] leading-tight font-bold drop-shadow-[0_2px_0_#6B1E08]"
             >
-              Deliver Packages!
+              {t.card1Title}
             </div>
             <p className="text-[#FFF6DE] text-[11.5px] leading-snug font-bold text-balance drop-shadow-[0_1.5px_0_rgba(74,20,5,0.85)]">
-              Follow road arrows, obey signals, and toss parcels into customer
-              rings!
+              {t.card1Desc}
             </p>
           </div>
 
@@ -590,14 +597,13 @@ export const TitleOverlay: React.FC<TitleOverlayProps> = ({
               </svg>
             </div>
             <div
-              style={{ fontFamily: "'Skranji', 'Lilita One', cursive" }}
+              style={{ fontFamily: displayFont }}
               className="text-[#FFF8E3] text-[15.5px] leading-tight font-bold drop-shadow-[0_2px_0_#6B1E08]"
             >
-              Score Big Points!
+              {t.card2Title}
             </div>
             <p className="text-[#FFF6DE] text-[11.5px] leading-snug font-bold text-balance drop-shadow-[0_1.5px_0_rgba(74,20,5,0.85)]">
-              Hit bullseyes for 2x Fever combos and collect coins for new vans
-              &amp; toppers!
+              {t.card2Desc}
             </p>
           </div>
 
@@ -640,14 +646,13 @@ export const TitleOverlay: React.FC<TitleOverlayProps> = ({
               </svg>
             </div>
             <div
-              style={{ fontFamily: "'Skranji', 'Lilita One', cursive" }}
+              style={{ fontFamily: displayFont }}
               className="text-[#FFF8E3] text-[15.5px] leading-tight font-bold drop-shadow-[0_2px_0_#6B1E08]"
             >
-              Unlock New Levels!
+              {t.card3Title}
             </div>
             <p className="text-[#FFF6DE] text-[11.5px] leading-snug font-bold text-balance drop-shadow-[0_1.5px_0_rgba(74,20,5,0.85)]">
-              Finish every stop before time runs out to earn 3 stars and reach
-              new islands!
+              {t.card3Desc}
             </p>
           </div>
         </div>
@@ -655,49 +660,51 @@ export const TitleOverlay: React.FC<TitleOverlayProps> = ({
         {/* Row 3: Responsive Controls Row (Touch Pedals on Mobile, Keyboard on Desktop) */}
         <div className="relative z-10 flex sm:hidden items-center justify-center text-center text-[11.5px] font-extrabold text-[#4B1C08] -my-0.5">
           <span>
-            <span className="text-[#9E2B0A]">Touch Pedals</span> Drive, Turn &amp; Brake ·{' '}
-            <span className="text-[#9E2B0A]">Tap Parcel</span> Drop!
+            <span className="text-[#9E2B0A]">{t.mobileControlsPrefix}</span>{' '}
+            {t.mobileControlsMid}
+            <span className="text-[#9E2B0A]">{t.mobileControlsSuffix}</span>{' '}
+            {t.keyDrop}!
           </span>
         </div>
-        <div className="relative z-10 hidden sm:flex flex-nowrap items-center justify-center gap-x-1.5 text-center text-xs font-extrabold text-[#4B1C08] whitespace-nowrap -my-0.5">
+        <div className="relative z-10 hidden sm:flex flex-wrap items-center justify-center gap-x-1.5 text-center text-xs font-extrabold text-[#4B1C08] whitespace-nowrap -my-0.5">
           <span>
-            <span className="text-[#9E2B0A]">W/↑</span> Drive
+            <span className="text-[#9E2B0A]">W/↑</span> {t.keyDrive}
           </span>
           <span aria-hidden="true" className="text-[#8B4C20]">
             ·
           </span>
           <span>
-            <span className="text-[#9E2B0A]">S/↓</span> Brake
+            <span className="text-[#9E2B0A]">S/↓</span> {t.keyBrake}
           </span>
           <span aria-hidden="true" className="text-[#8B4C20]">
             ·
           </span>
           <span>
-            <span className="text-[#9E2B0A]">A/D</span> Turn
+            <span className="text-[#9E2B0A]">A/D</span> {t.keyTurn}
           </span>
           <span aria-hidden="true" className="text-[#8B4C20]">
             ·
           </span>
           <span>
-            <span className="text-[#9E2B0A]">Space</span> Drop
+            <span className="text-[#9E2B0A]">Space</span> {t.keyDrop}
           </span>
           <span aria-hidden="true" className="text-[#8B4C20]">
             ·
           </span>
           <span>
-            <span className="text-[#9E2B0A]">Shift</span> Boost
+            <span className="text-[#9E2B0A]">Shift</span> {t.keyBoost}
           </span>
           <span aria-hidden="true" className="text-[#8B4C20]">
             ·
           </span>
           <span>
-            <span className="text-[#9E2B0A]">Q</span> Horn
+            <span className="text-[#9E2B0A]">Q</span> {t.keyHorn}
           </span>
           <span aria-hidden="true" className="text-[#8B4C20]">
             ·
           </span>
           <span>
-            <span className="text-[#9E2B0A]">Esc</span> Pause
+            <span className="text-[#9E2B0A]">Esc</span> {t.keyPause}
           </span>
         </div>
 
@@ -777,10 +784,10 @@ export const TitleOverlay: React.FC<TitleOverlayProps> = ({
               />
             </svg>
             <span
-              style={{ fontFamily: "'Skranji', 'Lilita One', cursive" }}
+              style={{ fontFamily: displayFont }}
               className="text-[#FFF8E3] text-2xl sm:text-[30px] font-bold tracking-[0.06em] drop-shadow-[0_3px_0_#8B290D] group-hover:scale-[1.02] transition-transform"
             >
-              START GAME
+              {t.startGame}
             </span>
           </span>
         </button>

@@ -1,6 +1,8 @@
 import React from 'react';
 import { pokoAudio } from '../game/audio';
+import { translateDistrict, useI18n } from '../game/i18n';
 import { GamePhase, OutcomeKind, RunSnapshot } from '../game/types';
+import { LanguageToggleButton } from './LanguageToggleButton';
 
 interface StatusModalProps {
   phase: GamePhase;
@@ -23,6 +25,7 @@ export const StatusModal: React.FC<StatusModalProps> = ({
   onOpenShop,
   onBackToTitle,
 }) => {
+  const { lang, t } = useI18n();
   if (phase !== GamePhase.Paused && phase !== GamePhase.GameOver) {
     return null;
   }
@@ -31,6 +34,10 @@ export const StatusModal: React.FC<StatusModalProps> = ({
   const isVictory = snapshot?.outcome === OutcomeKind.Victory;
   const isBreakdown = snapshot?.outcome === OutcomeKind.Breakdown;
   const starsEarned = snapshot?.starsEarned ?? 0;
+  const districtLabel = translateDistrict(
+    snapshot?.districtName ?? 'Island Quarter',
+    lang,
+  );
 
   return (
     <div
@@ -42,39 +49,45 @@ export const StatusModal: React.FC<StatusModalProps> = ({
       <div className="pointer-events-auto arcade-panel rounded-3xl p-5 sm:p-6 w-full max-w-md flex flex-col gap-4">
         {isPaused ? (
           <>
-            <div className="arcade-pill-brown rounded-2xl px-4 py-3 text-center">
+            <div className="arcade-pill-brown rounded-2xl px-4 py-3 relative text-center">
+              <div className="flex justify-end mb-1 sm:mb-0 sm:absolute sm:top-2.5 sm:right-2.5">
+                <LanguageToggleButton variant="pill" />
+              </div>
               <div className="text-xs font-extrabold text-[#ffee1f] tracking-wide">
-                Stage {currentLevel} Paused
+                {t.stagePausedLabel(currentLevel)}
               </div>
               <h2
                 id="modal-heading"
                 className="arcade-stroke text-white text-2xl sm:text-3xl mt-0.5 leading-tight"
               >
-                Coffee Break &amp; Rules
+                {t.coffeeBreakHeading}
               </h2>
             </div>
 
             <div className="bg-[#fffdf5] border-[2.5px] border-[#1d1205] rounded-2xl p-3.5 text-xs font-semibold text-slate-800 flex flex-col gap-2">
               <div>
                 <strong className="font-display text-sm text-[#2b1b08]">
-                  1. Forward Controls &amp; Horn [Q]:
+                  {t.rule1Title}
                 </strong>{' '}
-                <strong>W / ↑</strong> Drive · <strong>S / ↓</strong> Brake (No Reverse) ·{' '}
-                <strong>A / ← D / →</strong> Turn · <strong>Q</strong> Horn calms scooters!
+                {t.rule1Body((txt) => (
+                  <strong>{txt}</strong>
+                ))}
               </div>
               <div>
                 <strong className="font-display text-sm text-[#784812]">
-                  2. Right Lane, Ramps &amp; Pit-Stops:
+                  {t.rule2Title}
                 </strong>{' '}
-                Keep Right, hit <strong>Jump Ramps</strong> over canal gates, and visit{' '}
-                <strong>Espresso</strong> or <strong>Wrench</strong> bays!
+                {t.rule2Body((txt) => (
+                  <strong>{txt}</strong>
+                ))}
               </div>
               <div>
                 <strong className="font-display text-sm text-[#146c1c]">
-                  3. Bullseye &amp; Parcels [Space]:
+                  {t.rule3Title}
                 </strong>{' '}
-                Hit the inner <strong>Gold Bullseye</strong> for +2x Combo, deliver{' '}
-                <strong>Hot Thermal</strong> bags fast, and brake for <strong>Large Crates</strong>!
+                {t.rule3Body((txt) => (
+                  <strong>{txt}</strong>
+                ))}
               </div>
             </div>
 
@@ -88,7 +101,7 @@ export const StatusModal: React.FC<StatusModalProps> = ({
                 className="arcade-btn-gold w-full py-3 px-5 rounded-2xl cursor-pointer whitespace-nowrap"
               >
                 <span className="arcade-stroke text-white text-lg sm:text-xl">
-                  RESUME ROUTE
+                  {t.resumeRoute}
                 </span>
               </button>
               <div className="grid grid-cols-2 gap-2.5">
@@ -101,7 +114,7 @@ export const StatusModal: React.FC<StatusModalProps> = ({
                   className="arcade-btn-green py-2.5 px-4 rounded-2xl cursor-pointer whitespace-nowrap"
                 >
                   <span className="arcade-stroke-sm text-white text-sm sm:text-base">
-                    GARAGE SHOP
+                    {t.garageShopBtn}
                   </span>
                 </button>
                 <button
@@ -113,7 +126,7 @@ export const StatusModal: React.FC<StatusModalProps> = ({
                   className="arcade-btn-cream py-2.5 px-4 rounded-2xl cursor-pointer whitespace-nowrap"
                 >
                   <span className="arcade-stroke-sm text-white text-sm sm:text-base">
-                    RESTART STAGE
+                    {t.restartStageBtn}
                   </span>
                 </button>
               </div>
@@ -126,32 +139,37 @@ export const StatusModal: React.FC<StatusModalProps> = ({
                 className="arcade-btn-cream w-full py-2.5 px-5 rounded-2xl cursor-pointer whitespace-nowrap"
               >
                 <span className="arcade-stroke-sm text-white text-base sm:text-lg">
-                  WELCOME SCREEN
+                  {t.welcomeScreenBtn}
                 </span>
               </button>
             </div>
           </>
         ) : (
           <>
-            <div className="arcade-pill-brown rounded-2xl px-4 py-3 text-center">
+            <div className="arcade-pill-brown rounded-2xl px-4 py-3 relative text-center">
+              <div className="flex justify-end mb-1">
+                <LanguageToggleButton variant="pill" />
+              </div>
               <div className="text-xs font-extrabold text-[#ffee1f] tracking-wide">
-                Stage {snapshot?.level ?? currentLevel} ·{' '}
-                {snapshot?.districtName ?? 'Island Quarter'}
+                {t.stageResultPrefix(
+                  snapshot?.level ?? currentLevel,
+                  districtLabel,
+                )}
               </div>
               <h2
                 id="modal-heading"
                 className="arcade-stroke text-white text-2xl sm:text-3xl mt-0.5 leading-tight"
               >
                 {isVictory
-                  ? 'ALL PARCELS DELIVERED!'
+                  ? t.victoryHeading
                   : isBreakdown
-                    ? 'VAN NEEDS REPAIRS!'
-                    : 'SHIFT TIME UP!'}
+                    ? t.breakdownHeading
+                    : t.timeUpHeading}
               </h2>
               {/* 3 Golden Mastery Stars */}
               <div
                 className="flex items-center justify-center gap-2 mt-2"
-                aria-label={`${starsEarned} of 3 mastery stars earned`}
+                aria-label={t.starsEarnedAria(starsEarned)}
               >
                 {[1, 2, 3].map((st) => (
                   <svg
@@ -176,7 +194,7 @@ export const StatusModal: React.FC<StatusModalProps> = ({
             <div className="grid grid-cols-3 gap-2.5 text-center">
               <div className="arcade-pill-brown rounded-2xl p-2.5">
                 <div className="text-[11px] font-extrabold text-[#ffee1f]">
-                  {isVictory ? 'Time Left' : 'Deliveries'}
+                  {isVictory ? t.timeLeftLabel : t.deliveriesLabel}
                 </div>
                 <div className="arcade-stroke-sm text-white text-xl mt-0.5">
                   {isVictory
@@ -187,7 +205,7 @@ export const StatusModal: React.FC<StatusModalProps> = ({
 
               <div className="arcade-pill-brown rounded-2xl p-2.5">
                 <div className="text-[11px] font-extrabold text-[#ffee1f]">
-                  Score
+                  {t.scoreLabel}
                 </div>
                 <div className="arcade-stroke-sm text-[#ffe524] text-xl mt-0.5">
                   {(snapshot?.score ?? 0).toLocaleString()}
@@ -196,7 +214,7 @@ export const StatusModal: React.FC<StatusModalProps> = ({
 
               <div className="arcade-pill-brown rounded-2xl p-2.5">
                 <div className="text-[11px] font-extrabold text-[#6bf25c]">
-                  Coins Won
+                  {t.coinsWonLabel}
                 </div>
                 <div className="arcade-stroke-sm text-[#ffe524] text-xl mt-0.5">
                   +{snapshot?.coinsEarned ?? 0}
@@ -205,17 +223,16 @@ export const StatusModal: React.FC<StatusModalProps> = ({
             </div>
 
             <div className="text-center text-xs font-extrabold text-[#382307] -mt-1">
-              Traffic Record:{' '}
+              {t.trafficRecordLabel}{' '}
               {(snapshot?.ticketsCount ?? 0) === 0 ? (
-                <span className="text-[#146c1c]">Clean Driving · 0 Tickets</span>
+                <span className="text-[#146c1c]">{t.cleanDriving}</span>
               ) : (
                 <span className="text-[#d90429]">
-                  {snapshot?.ticketsCount}{' '}
-                  {snapshot?.ticketsCount === 1 ? 'Ticket' : 'Tickets'} Issued
+                  {t.ticketsIssued(snapshot?.ticketsCount ?? 0)}
                 </span>
               )}
               {snapshot?.earnedSpinToken ? (
-                <span className="text-[#7c3aed]"> · +1 Spin Token!</span>
+                <span className="text-[#7c3aed]">{t.spinTokenEarned}</span>
               ) : null}
             </div>
 
@@ -232,7 +249,7 @@ export const StatusModal: React.FC<StatusModalProps> = ({
                     className="arcade-btn-gold w-full py-3.5 px-5 rounded-2xl cursor-pointer whitespace-nowrap"
                   >
                     <span className="arcade-stroke text-white text-lg sm:text-xl">
-                      NEXT STAGE (STAGE {(snapshot?.level ?? currentLevel) + 1})
+                      {t.nextStageBtn((snapshot?.level ?? currentLevel) + 1)}
                     </span>
                   </button>
                   <div className="grid grid-cols-2 gap-2.5">
@@ -245,7 +262,7 @@ export const StatusModal: React.FC<StatusModalProps> = ({
                       className="arcade-btn-green py-2.5 px-4 rounded-2xl cursor-pointer whitespace-nowrap"
                     >
                       <span className="arcade-stroke-sm text-white text-sm sm:text-base">
-                        GARAGE &amp; SPIN
+                        {t.garageAndSpinBtn}
                       </span>
                     </button>
                     <button
@@ -257,7 +274,7 @@ export const StatusModal: React.FC<StatusModalProps> = ({
                       className="arcade-btn-cream py-2.5 px-4 rounded-2xl cursor-pointer whitespace-nowrap"
                     >
                       <span className="arcade-stroke-sm text-white text-sm sm:text-base">
-                        WELCOME SCREEN
+                        {t.welcomeScreenBtn}
                       </span>
                     </button>
                   </div>
@@ -274,7 +291,7 @@ export const StatusModal: React.FC<StatusModalProps> = ({
                     className="arcade-btn-gold w-full py-3.5 px-5 rounded-2xl cursor-pointer whitespace-nowrap"
                   >
                     <span className="arcade-stroke text-white text-lg sm:text-xl">
-                      TRY AGAIN
+                      {t.tryAgainBtn}
                     </span>
                   </button>
                   <div className="grid grid-cols-2 gap-2.5">
@@ -287,7 +304,7 @@ export const StatusModal: React.FC<StatusModalProps> = ({
                       className="arcade-btn-green py-2.5 px-4 rounded-2xl cursor-pointer whitespace-nowrap"
                     >
                       <span className="arcade-stroke-sm text-white text-sm sm:text-base">
-                        GARAGE SHOP
+                        {t.garageShopBtn}
                       </span>
                     </button>
                     <button
@@ -299,7 +316,7 @@ export const StatusModal: React.FC<StatusModalProps> = ({
                       className="arcade-btn-cream py-2.5 px-4 rounded-2xl cursor-pointer whitespace-nowrap"
                     >
                       <span className="arcade-stroke-sm text-white text-sm sm:text-base">
-                        WELCOME SCREEN
+                        {t.welcomeScreenBtn}
                       </span>
                     </button>
                   </div>

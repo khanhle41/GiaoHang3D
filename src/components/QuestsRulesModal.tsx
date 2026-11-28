@@ -1,6 +1,8 @@
 import React from 'react';
 import { pokoAudio } from '../game/audio';
+import { translateQuestTitle, useI18n } from '../game/i18n';
 import { PlayerProgression } from '../game/types';
+import { LanguageToggleButton } from './LanguageToggleButton';
 
 interface QuestsRulesModalProps {
   open: boolean;
@@ -15,6 +17,7 @@ export const QuestsRulesModal: React.FC<QuestsRulesModalProps> = ({
   onClaimQuest,
   onClose,
 }) => {
+  const { lang, t } = useI18n();
   if (!open) return null;
 
   return (
@@ -26,24 +29,27 @@ export const QuestsRulesModal: React.FC<QuestsRulesModalProps> = ({
     >
       <div className="pointer-events-auto arcade-panel rounded-3xl p-4 sm:p-6 w-full max-w-[520px] my-auto flex flex-col gap-3.5">
         {/* Header */}
-        <div className="arcade-pill-brown rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
-          <div>
-            <div className="text-xs font-extrabold text-[#ffee1f] tracking-wide">
-              Clipboard Bounties &amp; Handbook
+        <div className="arcade-pill-brown rounded-2xl px-4 py-3 flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <div className="text-xs font-extrabold text-[#ffee1f] tracking-wide truncate">
+              {t.questsSubtitle}
             </div>
             <h2
               id="quests-modal-heading"
               className="arcade-stroke text-white text-2xl sm:text-3xl leading-tight"
             >
-              SHIFT QUESTS
+              {t.questsHeading}
             </h2>
           </div>
 
-          <div className="bg-[#2b1b08] border-2 border-[#140c04] rounded-full px-3 py-1 flex items-center gap-1.5">
-            <span className="inline-block w-3.5 h-3.5 rounded-full bg-[#ffe524] border border-[#140c04]" />
-            <span className="arcade-stroke-sm text-[#ffe524] text-base leading-none">
-              {progression.coins.toLocaleString()}
-            </span>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <LanguageToggleButton variant="pill" />
+            <div className="bg-[#2b1b08] border-2 border-[#140c04] rounded-full px-3 py-1 flex items-center gap-1.5">
+              <span className="inline-block w-3.5 h-3.5 rounded-full bg-[#ffe524] border border-[#140c04]" />
+              <span className="arcade-stroke-sm text-[#ffe524] text-base leading-none">
+                {progression.coins.toLocaleString()}
+              </span>
+            </div>
           </div>
         </div>
 
@@ -52,6 +58,7 @@ export const QuestsRulesModal: React.FC<QuestsRulesModalProps> = ({
           {progression.quests.map((q) => {
             const pct = Math.min(100, Math.round((q.progress / q.target) * 100));
             const readyToClaim = q.progress >= q.target && !q.claimed;
+            const qTitle = translateQuestTitle(q.kind, q.title, lang);
 
             return (
               <div
@@ -60,7 +67,7 @@ export const QuestsRulesModal: React.FC<QuestsRulesModalProps> = ({
               >
                 <div className="flex-1 min-w-0">
                   <div className="arcade-stroke-sm text-white text-sm sm:text-base truncate">
-                    {q.title}
+                    {qTitle}
                   </div>
                   <div className="mt-1.5 h-4 bg-[#2b1b08] border-2 border-[#140c04] rounded-full overflow-hidden relative">
                     <div
@@ -83,7 +90,7 @@ export const QuestsRulesModal: React.FC<QuestsRulesModalProps> = ({
                     className="arcade-btn-green py-2 px-3.5 rounded-xl cursor-pointer shrink-0"
                   >
                     <span className="arcade-stroke-sm text-white text-xs sm:text-sm">
-                      CLAIM +{q.rewardCoins}
+                      {t.claimRewardBtn(q.rewardCoins)}
                     </span>
                   </button>
                 ) : (
@@ -102,19 +109,19 @@ export const QuestsRulesModal: React.FC<QuestsRulesModalProps> = ({
         <div className="bg-[#fffdf5] border-[2.5px] border-[#1d1205] rounded-2xl p-3 text-xs font-semibold text-slate-800 flex flex-col gap-1.5">
           <div>
             <strong className="font-display text-[#2b1b08]">
-              Driving &amp; Horn [Q]:
+              {t.handbookDrivingTitle}
             </strong>{' '}
-            Keep in the <strong>Right Lane</strong>, obey signals (or grab{' '}
-            <strong>Green-Wave Orbs</strong>), and honk <strong>[Q]</strong> to calm
-            scooters &amp; hurry ducklings!
+            {t.handbookDrivingBody((txt) => (
+              <strong>{txt}</strong>
+            ))}
           </div>
           <div>
             <strong className="font-display text-[#784812]">
-              Parcels &amp; Bullseyes:
+              {t.handbookParcelsTitle}
             </strong>{' '}
-            Drop on the inner <strong>Gold Bullseye</strong> for +2x Combo! Deliver{' '}
-            <strong>Hot Thermal</strong> bags fast, brake for <strong>Large Crates</strong>,
-            and hit <strong>Wrench Garages</strong> for Hull + Shield!
+            {t.handbookParcelsBody((txt) => (
+              <strong>{txt}</strong>
+            ))}
           </div>
         </div>
 
@@ -127,7 +134,7 @@ export const QuestsRulesModal: React.FC<QuestsRulesModalProps> = ({
           className="arcade-btn-gold w-full py-3 px-5 rounded-2xl cursor-pointer"
         >
           <span className="arcade-stroke text-white text-lg sm:text-xl">
-            RESUME SHIFT
+            {t.resumeShiftBtn}
           </span>
         </button>
       </div>

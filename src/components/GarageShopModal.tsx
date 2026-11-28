@@ -1,6 +1,12 @@
 import React, { useState } from 'react';
 import { pokoAudio } from '../game/audio';
 import {
+  translateSpinSlice,
+  translateTopper,
+  translateVehicle,
+  useI18n,
+} from '../game/i18n';
+import {
   SPIN_COST_COINS,
   SPIN_WHEEL_SLICES,
   SpinWheelSlice,
@@ -8,6 +14,7 @@ import {
   VEHICLE_SPECS,
 } from '../game/progression';
 import { PlayerProgression, TopperId, VehicleId } from '../game/types';
+import { LanguageToggleButton } from './LanguageToggleButton';
 
 interface GarageShopModalProps {
   open: boolean;
@@ -28,6 +35,7 @@ export const GarageShopModal: React.FC<GarageShopModalProps> = ({
   onSpinWheel,
   onClose,
 }) => {
+  const { lang, t } = useI18n();
   const [tab, setTab] = useState<ShopTab>('fleet');
   const [wheelDeg, setWheelDeg] = useState<number>(0);
   const [spinning, setSpinning] = useState<boolean>(false);
@@ -68,34 +76,36 @@ export const GarageShopModal: React.FC<GarageShopModalProps> = ({
       aria-labelledby="garage-shop-heading"
     >
       <div className="pointer-events-auto arcade-panel rounded-3xl p-4 sm:p-6 w-full max-w-[560px] my-auto flex flex-col gap-3.5">
-        {/* Header Banner + Coin / Spin Token Balance */}
-        <div className="arcade-pill-brown rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
-          <div>
-            <div className="text-xs font-extrabold text-[#ffee1f] tracking-wide">
-              Courier Depot &amp; Customization
+        {/* Header Banner + Coin / Spin Token Balance + Language Toggle */}
+        <div className="arcade-pill-brown rounded-2xl px-4 py-3 flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <div className="text-xs font-extrabold text-[#ffee1f] tracking-wide truncate">
+              {t.shopSubtitle}
             </div>
             <h2
               id="garage-shop-heading"
               className="arcade-stroke text-white text-2xl sm:text-3xl leading-tight"
             >
-              GARAGE SHOP
+              {t.shopHeading}
             </h2>
           </div>
 
-          <div className="flex flex-col items-end gap-1">
-            <div className="bg-[#2b1b08] border-2 border-[#140c04] rounded-full px-3 py-1 flex items-center gap-1.5">
-              <span className="inline-block w-3.5 h-3.5 rounded-full bg-[#ffe524] border border-[#140c04]" />
-              <span
-                className="arcade-stroke-sm text-[#ffe524] text-base leading-none"
-                aria-label={`${progression.coins} coins available`}
-              >
-                {progression.coins.toLocaleString()}
-              </span>
+          <div className="flex flex-col items-end gap-1 shrink-0">
+            <div className="flex items-center gap-1.5">
+              <LanguageToggleButton variant="pill" />
+              <div className="bg-[#2b1b08] border-2 border-[#140c04] rounded-full px-3 py-1 flex items-center gap-1.5">
+                <span className="inline-block w-3.5 h-3.5 rounded-full bg-[#ffe524] border border-[#140c04]" />
+                <span
+                  className="arcade-stroke-sm text-[#ffe524] text-base leading-none"
+                  aria-label={t.coinsAvailableAria(progression.coins)}
+                >
+                  {progression.coins.toLocaleString()}
+                </span>
+              </div>
             </div>
             {progression.spinTokens > 0 && (
               <span className="text-[11px] font-extrabold text-[#6bf25c]">
-                {progression.spinTokens} Free Spin{' '}
-                {progression.spinTokens === 1 ? 'Token' : 'Tokens'}!
+                {t.freeSpinTokens(progression.spinTokens)}
               </span>
             )}
           </div>
@@ -105,32 +115,32 @@ export const GarageShopModal: React.FC<GarageShopModalProps> = ({
         <div
           className="grid grid-cols-3 gap-2"
           role="tablist"
-          aria-label="Shop categories"
+          aria-label={t.shopCategoriesAria}
         >
           {(
             [
-              { id: 'fleet', label: 'FLEET VANS' },
-              { id: 'toppers', label: 'ROOF TOPPERS' },
-              { id: 'spin', label: 'LUCKY SPIN' },
+              { id: 'fleet', label: t.tabFleet },
+              { id: 'toppers', label: t.tabToppers },
+              { id: 'spin', label: t.tabSpin },
             ] as { id: ShopTab; label: string }[]
-          ).map((t) => {
-            const active = tab === t.id;
+          ).map((item) => {
+            const active = tab === item.id;
             return (
               <button
-                key={t.id}
+                key={item.id}
                 type="button"
                 role="tab"
                 aria-selected={active}
                 onClick={() => {
                   pokoAudio.playUiClick();
-                  setTab(t.id);
+                  setTab(item.id);
                 }}
                 className={`${
                   active ? 'arcade-btn-gold' : 'arcade-pill-brown'
                 } py-2 px-2 rounded-xl cursor-pointer text-center relative`}
               >
                 <span className="arcade-stroke-sm text-white text-xs sm:text-sm">
-                  {t.label}
+                  {item.label}
                 </span>
               </button>
             );
@@ -145,6 +155,7 @@ export const GarageShopModal: React.FC<GarageShopModalProps> = ({
                 const owned = progression.unlockedVehicles.includes(v.id);
                 const equipped = progression.selectedVehicle === v.id;
                 const canAfford = progression.coins >= v.costCoins;
+                const vText = translateVehicle(v.id, v.name, v.tagline, lang);
 
                 return (
                   <div
@@ -154,10 +165,10 @@ export const GarageShopModal: React.FC<GarageShopModalProps> = ({
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <div className="arcade-stroke-sm text-white text-base leading-snug">
-                          {v.name}
+                          {vText.name}
                         </div>
                         <div className="text-[11px] font-bold text-[#ffe8a3] mt-0.5">
-                          {v.tagline}
+                          {vText.tagline}
                         </div>
                       </div>
                       <span
@@ -186,10 +197,10 @@ export const GarageShopModal: React.FC<GarageShopModalProps> = ({
                     >
                       <span className="arcade-stroke-sm text-white text-sm">
                         {equipped
-                          ? 'EQUIPPED'
+                          ? t.equippedBtn
                           : owned
-                            ? 'EQUIP VEHICLE'
-                            : `UNLOCK · ${v.costCoins} COINS`}
+                            ? t.equipVehicleBtn
+                            : t.unlockCoinsBtn(v.costCoins)}
                       </span>
                     </button>
                   </div>
@@ -207,6 +218,7 @@ export const GarageShopModal: React.FC<GarageShopModalProps> = ({
                 const owned = progression.unlockedToppers.includes(tp.id);
                 const equipped = progression.selectedTopper === tp.id;
                 const canAfford = progression.coins >= tp.costCoins;
+                const tpText = translateTopper(tp.id, tp.name, tp.tagline, lang);
 
                 return (
                   <div
@@ -215,10 +227,10 @@ export const GarageShopModal: React.FC<GarageShopModalProps> = ({
                   >
                     <div>
                       <div className="arcade-stroke-sm text-white text-base leading-snug">
-                        {tp.name}
+                        {tpText.name}
                       </div>
                       <div className="text-[11px] font-bold text-[#ffe8a3] mt-0.5">
-                        {tp.tagline}
+                        {tpText.tagline}
                       </div>
                     </div>
 
@@ -241,10 +253,10 @@ export const GarageShopModal: React.FC<GarageShopModalProps> = ({
                     >
                       <span className="arcade-stroke-sm text-white text-sm">
                         {equipped
-                          ? 'EQUIPPED'
+                          ? t.equippedBtn
                           : owned
-                            ? 'EQUIP TOPPER'
-                            : `UNLOCK · ${tp.costCoins} COINS`}
+                            ? t.equipTopperBtn
+                            : t.unlockCoinsBtn(tp.costCoins)}
                       </span>
                     </button>
                   </div>
@@ -317,18 +329,26 @@ export const GarageShopModal: React.FC<GarageShopModalProps> = ({
               </svg>
             </div>
 
-            {lastSpinReward ? (
-              <div className="bg-[#2b1b08] border-2 border-[#140c04] rounded-xl px-4 py-1.5 text-center">
-                <div className="arcade-stroke-sm text-[#6bf25c] text-base">
-                  WON: {lastSpinReward.label}!
+            {lastSpinReward ? (() => {
+              const rewText = translateSpinSlice(
+                lastSpinReward.index,
+                lastSpinReward.label,
+                lastSpinReward.detail,
+                lang,
+              );
+              return (
+                <div className="bg-[#2b1b08] border-2 border-[#140c04] rounded-xl px-4 py-1.5 text-center">
+                  <div className="arcade-stroke-sm text-[#6bf25c] text-base">
+                    {t.wonPrefix} {rewText.label}!
+                  </div>
+                  <div className="text-[11px] font-bold text-[#ffe8a3]">
+                    {rewText.detail}
+                  </div>
                 </div>
-                <div className="text-[11px] font-bold text-[#ffe8a3]">
-                  {lastSpinReward.detail}
-                </div>
-              </div>
-            ) : (
+              );
+            })() : (
               <div className="text-xs font-bold text-[#ffe8a3] text-center">
-                Win up to +500 Jackpot Coins or a Free Bumper Shield!
+                {t.spinPitch}
               </div>
             )}
 
@@ -344,10 +364,10 @@ export const GarageShopModal: React.FC<GarageShopModalProps> = ({
             >
               <span className="arcade-stroke text-white text-base sm:text-lg">
                 {spinning
-                  ? 'SPINNING...'
+                  ? t.spinningBtn
                   : progression.spinTokens > 0
-                    ? `FREE TOKEN SPIN (${progression.spinTokens})`
-                    : `SPIN WHEEL · ${SPIN_COST_COINS} COINS`}
+                    ? t.freeTokenSpinBtn(progression.spinTokens)
+                    : t.spinWheelBtn(SPIN_COST_COINS)}
               </span>
             </button>
           </div>
@@ -363,7 +383,7 @@ export const GarageShopModal: React.FC<GarageShopModalProps> = ({
           className="arcade-btn-cream w-full py-3 px-5 rounded-2xl cursor-pointer"
         >
           <span className="arcade-stroke text-white text-lg">
-            BACK TO SHIFT
+            {t.backToShiftBtn}
           </span>
         </button>
       </div>

@@ -2,8 +2,12 @@
 
 @layer base {
   :root {
-    --font-display: 'Lilita One', system-ui, -apple-system, sans-serif;
+    --font-display: 'Lilita One', 'Baloo 2', system-ui, -apple-system, sans-serif;
     --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+
+  html[lang='vi'] {
+    --font-display: 'Baloo 2', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   }
 
   html,
